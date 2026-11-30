@@ -3,7 +3,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import nunjucks from 'nunjucks';
 import { enforceOnboarding, loadUser } from './middleware/auth.js';
 import consola from 'consola';
-import { timeAgo } from './lib/date.js';
+import { ordinalDate, timeAgo } from './lib/date.js';
 import { authRouter } from './routes/auth.js';
 import { homeRouter } from './routes/home.js';
 import { gamesRouter } from './routes/games.js';
@@ -19,6 +19,7 @@ import { slugify } from './lib/slug.js';
 import { liveRouter } from './routes/live.js';
 import { apiKeyRouter } from './routes/apiKeys.js';
 import { apiV1Router } from './routes/api.js';
+import { pageWindow } from './lib/page.js';
 
 export function createApp(): Express {
     const app = express();
@@ -33,10 +34,13 @@ export function createApp(): Express {
     });
     njk.addFilter('timeAgo', (d: Date) => timeAgo(d, new Date()));
     njk.addFilter('fullDate', (d: Date) => new Intl.DateTimeFormat('en-US', {dateStyle: 'long'}).format(d));
+    njk.addFilter('ordinalDate', ordinalDate);
+    njk.addFilter('number', (n: number | null | undefined) => n == null ? '' : n.toLocaleString('en-US'));
     njk.addFilter('slugify', slugify);
     njk.addGlobal('STATUSES', STATUSES);
     njk.addGlobal('ROLES', ROLES);
     njk.addGlobal('REVIEW_MAX_LENGTH', REVIEW_MAX_LENGTH);
+    njk.addGlobal('pageWindow', pageWindow)
     app.set("view engine", "njk");
 
     // ┌───────────────────────┐

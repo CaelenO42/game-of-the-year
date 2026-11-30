@@ -1,0 +1,12 @@
+{% macro ring(average, count, small=false, id=none) %}
+    {% set rated = count > 0 %}
+    {% set score = ((average or 0) | round) if rated else 0 %}
+    {% set lo = (score // 10) * 10 %}
+    {% set hi = (lo + 10) if lo < 100 else 100 %}
+    <div {% if id %}id="{{ id }}"{% endif %} class="circle{% if not rated %} no-rating{% endif %}{% if small %} small{% endif %}"
+         style="--p: calc(({{ score }} / 100) * 360deg);
+                --from: var(--rating-{{ lo }});
+                --to: var(--rating-{{ hi }})">
+        <span class="score">{{ score if rated else "NR" }}</span>
+    </div>
+{% endmacro %}

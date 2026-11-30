@@ -1,0 +1,73 @@
+[data-dropdown] {
+    --menu-min-width: 180px;
+    --menu-padding: 0.25rem;
+    --menu-item-padding: 0.5rem 0.75rem;
+    --menu-font-size: 1rem;
+
+    position: relative;
+
+    summary {
+        list-style: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+
+    .fa-angle-down {
+        transition: rotate var(--duration-fast) var(--ease);
+    }
+    &[open] .fa-angle-down { rotate: 180deg; }
+
+    &[open] .menu {
+        animation: menu-pop var(--duration-fast) var(--ease);
+    }
+
+    .menu {
+        min-width: var(--menu-min-width);
+        padding: var(--menu-padding);
+        font-size: var(--menu-font-size);
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        width: max-content;
+        display: flex;
+        flex-direction: column;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        z-index: 10;
+        transform-origin: top right;
+
+        a,
+        button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: var(--menu-item-padding);
+            border: none;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            text-decoration: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color var(--duration-fast) var(--ease);
+
+            &:hover,
+            &:focus-visible {
+                background: var(--color-surface-2);
+            }
+        }
+    }
+}
+
+[data-dropdown="compact"] {
+    --menu-min-width: 120px;
+    --menu-padding: 0.125rem;
+    --menu-item-padding: 0.35rem 0.6rem;
+    --menu-font-size: 0.875rem;
+}

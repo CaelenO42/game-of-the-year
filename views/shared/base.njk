@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | Game of the Year</title>
+    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Game of the Year" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <script src="https://kit.fontawesome.com/56b07f00c9.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+    integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+    crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=League+Spartan:wght@500..800&family=Chivo+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/app.css">
+    {% block head %}{% endblock %}
+    <script type="module" src="/js/confirm.js"></script>
+    <script type="module" src="/js/details.js"></script>
+    <script type="module" src="/js/scroller.js"></script>
+    <script type="module" src="/js/transitions.js"></script>
+</head>
+
+<body {% block htmx %}{% endblock %}>
+    <nav class="navbar">
+        <a href="/"><img class="logo" src="/images/goty_logo_dark.svg"></a>
+        <form class="search" action="/search" method="get">
+            <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <input type="search" name="q" placeholder="Search games...">
+        </form>
+        {% if user %}
+        <div class="account">
+            <a class="profile-link" href="/user/{{ user.username }}">
+                {% if user.profile_picture %} <img class="pfp" src="{{user.profile_picture}}">
+                {% else %} <i class="fa-solid fa-circle-user placeholder-pfp"></i> {% endif %}
+                <span>{{ user.display_name or user.username }}</span>
+            </a>
+            <details class="account-menu" data-dropdown>
+                <summary aria-label="Account menu">
+                    <i class="fa-solid fa-angle-down"></i>
+                </summary>
+                <div class="menu">
+                    <a href="/user/{{ user.username }}"><i class="fa-solid fa-user"></i>Profile</a>
+                    <a href="/settings/api-keys"><i class="fa-solid fa-key"></i>API Keys</a>
+                    {% if user.role === 'admin' %}
+                    <a href="/admin/users"><i class="fa-solid fa-users"></i>User Management</a>
+                    {% endif %}
+                    <form action="/auth/logout" method="post">
+                        <button type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i>Sign out</button>
+                    </form>
+                </div>
+            </details>
+        </div>
+        {% else %}
+        <a class="sign-in-btn" href="/login">
+            Sign In
+        </a>
+        {% endif %}
+    </nav>
+    {% block hero %}{% endblock %}
+    <main class="content {% block page %}{% endblock %}">
+        {% block body %}
+
+        {% endblock %}
+    </main>
+    <footer>
+        This is the footer.
+    </footer>
+
+    <dialog id="confirm-dialog">
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button id="confirm-cancel" type="button">Cancel</button>
+            <button id="confirm-ok" type="button">Confirm</button>
+        </div>
+    </dialog>
+</body>
+
+</html>

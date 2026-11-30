@@ -1,0 +1,51 @@
+[data-scroller] {
+    --scroller-fade: 2rem;
+    --fade-left: 0px;
+    --fade-right: 0px;
+
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    mask-image: linear-gradient(to right,
+        transparent 0, #000 var(--fade-left),
+        #000 calc(100% - var(--fade-right)), transparent 100%);
+
+    &::-webkit-scrollbar { display: none; }
+    & > * { scroll-snap-align: start; flex: none; }
+}
+
+.scroller-wrap { position: relative; }
+
+.scroller-btn {
+    .fa-angle-left {
+        translate: -10% 0;
+    }
+
+    .fa-angle-right {
+        translate: 10% 0;
+    }
+
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 1;
+    width: 2rem; height: 2rem;
+    display: grid; place-items: center;
+    border-radius: var(--radius-full);
+    background: var(--color-brand);
+    border: none;
+    color: var(--color-on-brand);
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+
+    &:hover { background: var(--color-brand-hover); }
+    &[data-scroller-prev] { left: 0.25rem; }
+    &[data-scroller-next] { right: 0.25rem; }
+
+    &[hidden] { display: none; }
+}
+
+@media (hover: none) { .scroller-btn { display: none; } }
