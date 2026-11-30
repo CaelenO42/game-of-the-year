@@ -1,17 +1,51 @@
+{% set showForm = editing or not userReview %}
 <div id="review-box">
+    <header>
+        <a href="/user/{{ user.username }}">
+            {% if user.profile_picture %}
+            <img class="pfp" src="{{user.profile_picture}}">
+            {% else %}
+            <i class="fa-solid fa-circle-user placeholder-pfp"></i>
+            {% endif %}
+            <span class="name">{{ user.display_name or user.username }}</span>
+        </a>
+    </header>
+    {% if showForm %}
     <form hx-post="/game/{{ game.id }}/review" autocomplete="off" hx-target="#review-box" hx-swap="outerHTML">
-        <textarea name="text" required maxlength="{{ REVIEW_MAX_LENGTH }}" aria-label="Your review"
-            placeholder="Type a review...">{{ userReview.body }}</textarea>
-        <label>
-            <input type="checkbox" name="contains_spoilers" value="true"
-                {% if userReview and userReview.contains_spoilers %}checked{% endif %}>
-            Contains spoilers
-        </label>
-        <button type="submit">{{ 'Update review' if userReview else 'Submit review' }}</button>
+        <textarea {% if editing %}autofocus{% endif %} name="text" required maxlength="{{ REVIEW_MAX_LENGTH }}"
+            aria-label="Your review" placeholder="Type a review...">{{ userReview.body }}</textarea>
+        <div class="controls">
+            <label>
+                <input type="checkbox" name="contains_spoilers" value="true"
+                    {% if userReview and userReview.contains_spoilers %}checked{% endif %}>
+                Contains spoilers
+            </label>
+            {% if userReview %}
+            <button class="icon-btn" type="button" hx-get="/game/{{ game.id }}/review" hx-target="#review-box"
+                hx-swap="outerHTML">
+                <i class="fa-solid fa-xmark"></i>Cancel
+            </button>
+            {% endif %}
+            <button class="icon-btn" type="submit">
+                {% if userReview %}
+                <i class="fa-solid fa-check"></i>Update
+                {% else %}
+                <i class="fa-solid fa-paper-plane"></i>Post
+                {% endif %}
+            </button>
+        </div>
     </form>
+    {% else %}
+    <p class="review-body">{{ userReview.body }}</p>
+    <div class="buttons">
+        <button class="icon-btn delete-btn" type="button"
+            hx-delete="/game/{{ game.id }}/review{{ '?from=review' if fromReviewPage }}" hx-target="#review-box"
+            hx-swap="outerHTML" hx-confirm="Delete your review?"><i class="fa-solid fa-trash-alt"></i>Delete</button>
+        <button class="icon-btn" type="button" hx-get="/game/{{ game.id }}/review/edit" hx-target="#review-box"
+            hx-swap="outerHTML">
+            <i class="fa-solid fa-pencil"></i>Edit
+        </button>
+    </div>
 
-    {% if userReview %}
-    <button type="button" hx-delete="/game/{{ game.id }}/review{{ '?from=review' if fromReviewPage }}"
-        hx-target="#review-box" hx-swap="outerHTML" hx-confirm="Delete your review?">Delete</button>
     {% endif %}
 </div>

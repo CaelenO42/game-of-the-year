@@ -1,19 +1,70 @@
+{% from "games/partials/rating_ring.njk" import ring %}
 <article class="review">
     <header>
-        <a href="/user/{{ review.username }}/game/{{ game.id }}-{{ game.name | slugify }}">{{ review.display_name or review.username }}</a>
-        {% if review.rating !== null %}<span>{{ review.rating }}/100</span>{% endif %}
-        <time datetime="{{ review.created_at.toISOString() }}" title="{{ review.created_at | fullDate }}">{{ review.created_at | timeAgo }}</time>
-        {% if user.role === 'admin' and review.user_id !== user.id %}
-            <button type="button" hx-delete="/admin/reviews/{{ review.id }}" hx-target="closest article" hx-swap="outerHTML" hx-confirm="Delete this review?">Delete</button>
+        {% if review.game_name %}
+        <a class="review-game" href="/game/{{ review.game_id }}-{{ review.game_name | slugify }}">
+            <img src="https://images.igdb.com/igdb/image/upload/t_cover_big/{{ review.game_cover_image_id }}.webp">
+        </a>
+        <div class="game-header">
+            <div class="game-info">
+                <a class="review-game" href="/game/{{ review.game_id }}-{{ review.game_name | slugify }}">
+                    <h4>{{ review.game_name }}</h4>
+                </a>
+                <span class="byline small" title="{{ review.byline }}">
+                    {% if review.developer %}<span class="dev">{{ review.developer }}</span>{% endif %}
+                    {% if review.dateLabel %}<span class="date">{{ review.dateLabel }}</span>{% endif %}
+                </span>
+            </div>
+            <div class="user-info">
+                {% endif %}
+                <div class="header-section">
+                    {% if not hideAuthor %}
+                    <a href="/user/{{ review.username }}">
+                        {% if review.profile_picture %}
+                        <img class="pfp" src="{{ review.profile_picture }}" referrerpolicy="no-referrer" alt="">
+                        {% else %}
+                        <i class="fa-solid fa-circle-user placeholder-pfp"></i>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                    <div class="review-info">
+                        {% if not hideAuthor %}
+                        <a href="/user/{{ review.username }}"
+                            class="name">{{ review.display_name or review.username }}</a>
+                        {% endif %}
+                        <time datetime="{{ review.created_at.toISOString() }}"
+                            title="{{ review.created_at | fullDate }}">{{ review.created_at | timeAgo }}{{ "*" if review.created_at.getTime() != review.updated_at.getTime() }}</time>
+                    </div>
+                </div>
+                {% if review.game_name %}
+            </div>
+        </div>
         {% endif %}
+        {# direct child of <header>, so it is centered against the whole header, not just the author row #}
+        <div class="header-section actions">
+            {% if user.role === 'admin' and review.user_id !== user.id %}
+            <details class="overflow-menu" data-dropdown="compact">
+                <summary aria-label="Review actions">
+                    <i class="fa-solid fa-ellipsis"></i>
+                </summary>
+                <div class="menu">
+                    <button class="icon-btn delete-btn" type="button" hx-delete="/admin/reviews/{{ review.id }}"
+                        hx-target="closest article" hx-swap="outerHTML"
+                        hx-confirm="Delete {{ review.username }}'s review?"><i
+                            class="fa-solid fa-trash-alt"></i>Delete</button>
+                </div>
+            </details>
+            {% endif %}
+            {{ ring(review.rating, 1 if review and review.rating !== null else 0, true) }}
+        </div>
     </header>
-
     {% if review.contains_spoilers %}
-    <details>
-        <summary>Contains spoilers</summary>
-        <div style="white-space: pre-wrap">{{ review.body }}</div>
+    <details class="spoiler">
+        <summary><i class="fa-solid fa-angle-right"></i>Expand to view spoilers</summary>
+        <span class="review-body">{{ review.body }}</span>
     </details>
     {% else %}
-    <div style="white-space: pre-wrap">{{ review.body }}</div>
+    <p class="review-body">{{ review.body }}</p>
     {% endif %}
+    {# <a href="/user/{{ review.username }}/game/{{ game.id }}-{{ game.name | slugify }}">See more</a> #}
 </article>

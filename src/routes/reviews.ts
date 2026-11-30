@@ -44,6 +44,26 @@ reviewsRouter.get('/game/:id/reviews/latest', async (req, res) => {
     return res.render('reviews/partials/review_list', { game, reviews, totalReviews: total })
 })
 
+reviewsRouter.get('/game/:id/review', requireAuth, async (req, res) => {
+    if (!req.user) return res.status(401).end();
+
+    const game = await findGame(req, res);
+    if (!game) return;
+    const userReview = await getReview(req.user.id, game.id);
+
+    res.render('reviews/partials/review_form', { game, userReview });
+})
+
+reviewsRouter.get('/game/:id/review/edit', requireAuth, async (req, res) => {
+    if (!req.user) return res.status(401).end();
+
+    const game = await findGame(req, res);
+    if (!game) return;
+
+    const userReview = await getReview(req.user.id, game.id);
+    res.render('reviews/partials/review_form', { game, userReview, editing: true });
+})
+
 reviewsRouter.post('/game/:id/review', requireAuth, async (req, res) => {
     if (!req.user) return res.status(401).end();
 
@@ -52,11 +72,11 @@ reviewsRouter.post('/game/:id/review', requireAuth, async (req, res) => {
     const validate = validateReviewBody(req.body.text, req.body.contains_spoilers);
     if (!validate.ok) return res.status(400).json({ error: validate.error });
 
-    const review = await setReview(req.user.id, game.id, validate.review, validate.spoilers);
+    const userReview = await setReview(req.user.id, game.id, validate.review, validate.spoilers);
 
     publish(`game:${game.id}`, 'reviews-changed');
     res.set('HX-Trigger', 'reviews-changed');
-    res.render('reviews/partials/review_form', { game, userReview: review });
+    res.render('reviews/partials/review_form', { game, userReview });
 })
 
 reviewsRouter.delete('/game/:id/review', requireAuth, async (req, res) => {

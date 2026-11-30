@@ -1,0 +1,28 @@
+<div class="item">
+    <header>
+        <h3>{{ statusTitle or "Community" }}</h3>
+    </header>
+    <div class="body">
+        {% for item in community.counts %}
+        <div class="list-item numeric">
+            <span class="small">{{ item.label }}</span>
+            <span class="count">{{ item.value | number }}</span>
+        </div>
+        {% endfor %}
+        <hr>
+        {% for item in community.statuses %}
+        <div class="list-item numeric">
+            <span class="small">{{ item.label }}</span>
+            <span class="count">{{ item.value | number }}</span>
+        </div>
+        {% endfor %}
+        {% if community.totalStatuses > 0 %}
+        <div class="status-bar" role="img" aria-label="Status breakdown">
+            {% for s in community.statuses %}{% if s.value > 0 %}
+            <span class="seg s-{{ s.status }}" style="flex-grow: {{ s.value }}"
+                data-tooltip="{{ s.label }}: {{ s.value | number }}"></span>
+            {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
