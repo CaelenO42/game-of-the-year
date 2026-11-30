@@ -5,6 +5,11 @@ export type SteamAppDetailsResponse = Record<string, {
 
 export type SteamAppDetails = {
     is_free: boolean,
+    price_overview?: {
+        final_formatted: string,
+        initial_formatted: string,
+        discount_percent: number
+    },
     controller_support?: string,
     about_the_game?: string,
     reviews?: string,

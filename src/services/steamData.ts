@@ -5,14 +5,14 @@ import { steamReviewSummary } from "../steam/userReviews.js";
 
 const TTL_MS = 24 * 60 * 60 * 1000; // 1 day
 
-export async function getSteamData(gameId: number): Promise<SteamRow | null> {
+export async function getSteamData(gameId: number, { force = false } = {}): Promise<SteamRow | null> {
     const row = await getSteamRow(gameId);
 
-    const steamAppId = row?.steam_app_id ?? await getSteamAppId(gameId);
+    const steamAppId = (force ? await getSteamAppId(gameId) : undefined) ?? row?.steam_app_id ?? await getSteamAppId(gameId);
     if (!steamAppId) return null;
 
-    const detailsStale = !row?.fetched_at || Date.now() - row.fetched_at.getTime() > TTL_MS;
-    const reviewsStale = !row?.reviews_fetched_at || Date.now() - row.reviews_fetched_at.getTime() > TTL_MS;
+    const detailsStale = force || !row?.fetched_at || Date.now() - row.fetched_at.getTime() > TTL_MS;
+    const reviewsStale = force || !row?.reviews_fetched_at || Date.now() - row.reviews_fetched_at.getTime() > TTL_MS;
 
     const [detailsResult, reviewsResult] = await Promise.allSettled([
         detailsStale ? refreshDetails(gameId, steamAppId) : undefined,

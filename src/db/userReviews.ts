@@ -1,3 +1,4 @@
+import type { IgdbGame } from "../igdb/types.js";
 import { pool } from "./pool.js"
 
 const USER_REVIEW_COLUMNS = 'id, user_id, game_id, body, contains_spoilers, created_at, updated_at';
@@ -15,8 +16,16 @@ export type UserReviewRow = {
 export type UserReviewDetail = UserReviewRow & {
     username: string | null,
     display_name: string | null,
+    profile_picture: string | null,
     rating: number | null
 }
+
+export type RecentReview = UserReviewDetail & {
+    game_name: string;
+    game_cover_image_id: string | null;
+    game_release_date: Date | null;
+    game_involved_companies: IgdbGame["involved_companies"];
+};
 
 export async function setReview(userId: number, gameId: number, text: string, spoilers: boolean): Promise<UserReviewRow> {
     const reviewRow = await pool.query<UserReviewRow>(`
@@ -45,7 +54,7 @@ export async function getUserReview(userId: number, gameId: number): Promise<Use
 export async function getReview(userId: number, gameId: number): Promise<UserReviewDetail | undefined> {
     const reviewRow = await pool.query<UserReviewDetail>(`
         SELECT r.id, r.user_id, r.game_id, r.body, r.contains_spoilers, r.created_at, r.updated_at,
-            u.username, u.display_name,
+            u.username, u.display_name, u.profile_picture,
             ug.rating
         FROM user_review r
         JOIN app_user u ON u.id = r.user_id
@@ -61,7 +70,7 @@ export async function listReviewsForGame(gameId: number, pageSize: number = 10, 
     const [reviews, total ] = await Promise.all([
         pool.query<UserReviewDetail>(`
             SELECT r.id, r.user_id, r.game_id, r.body, r.contains_spoilers, r.created_at, r.updated_at,
-                u.username, u.display_name,
+                u.username, u.display_name, u.profile_picture,
                 ug.rating
             FROM user_review r
             JOIN app_user u ON u.id = r.user_id
@@ -77,6 +86,24 @@ export async function listReviewsForGame(gameId: number, pageSize: number = 10, 
     ]);
 
     return { reviews: reviews.rows, total: total.rows[0]!.total }
+}
+
+export async function listLatestReviews(limit: number = 3, userId?: number): Promise<RecentReview[]> {
+    const reviews = await pool.query<RecentReview>(`
+        SELECT r.id, r.user_id, r.game_id, r.body, r.contains_spoilers, r.created_at, r.updated_at,
+            u.username, u.display_name, u.profile_picture,
+            ug.rating,
+            g.name AS game_name, g.cover_image_id AS game_cover_image_id, g.first_release_date AS game_release_date, g.igdb_data->'involved_companies' AS game_involved_companies
+        FROM user_review r
+        JOIN app_user u ON u.id = r.user_id
+        JOIN game g ON g.id = r.game_id
+        LEFT JOIN user_game ug ON ug.user_id = r.user_id AND ug.game_id = r.game_id
+        WHERE ($2::int IS NULL OR r.user_id = $2)
+        ORDER BY r.created_at DESC, r.id DESC
+        LIMIT $1
+    `, [limit, userId ?? null])
+
+    return reviews.rows;
 }
 
 export async function deleteReview(userId: number, gameId: number): Promise<number> {

@@ -1,5 +1,5 @@
 import consola from "consola";
-import { saveGame, searchGames, type GameSearchPage } from "../db/games.js";
+import { normalizeTitle, saveGame, searchGames, type GameSearchPage } from "../db/games.js";
 import { searchIgdb } from "../igdb/search.js";
 
 export const PAGE_SIZE = 20;
@@ -16,7 +16,10 @@ export async function searchWithFallback(query: string, page: number):Promise<Ga
 
     const dbSearch = await searchGames(query, pageOffset, PAGE_SIZE);
 
-    if (dbSearch.total >= 10 || page > 1) return dbSearch;
+    const wanted = normalizeTitle(query);
+    const hasExactMatch = dbSearch.results.some(r => normalizeTitle(r.name) === wanted);
+
+    if (page > 1 || (dbSearch.total >= 10 && hasExactMatch)) return dbSearch;
     const qk = query.toLowerCase();
     const lastChecked = recentQueries.get(qk);
     if (lastChecked && (Date.now() - lastChecked) < TTL_MS) return dbSearch;

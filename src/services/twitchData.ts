@@ -24,9 +24,23 @@ export async function getTwitchData(gameId: number): Promise<TwitchData | null> 
     }
 }
 
+const THUMB_WIDTH = 440;
+const THUMB_HEIGHT = 248; 
+
 function format(streams: TwitchStream[] | null): TwitchData {
     const total_viewers = streams?.reduce((total, s) => total + s.viewer_count, 0) ?? 0;
-    return { streams, total_viewers }
+
+    return {
+        streams: streams?.map((s) => ({
+            ...s,
+            thumbnail: s.thumbnail_url
+                .replace("{width}", String(THUMB_WIDTH))
+                .replace("{height}", String(THUMB_HEIGHT)),
+            channelUrl: `https://www.twitch.tv/${s.user_login}`,
+            startedAt: new Date(s.started_at),
+        })) ?? null,
+        total_viewers,
+    };
 }
 
 function updateCache(gameId: number, data: TwitchData) {
