@@ -13,6 +13,58 @@ body {
 }
 
 footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--color-text-secondary);
+    font: var(--text-body-secondary);
     border-top: 1px solid var(--color-border);
-    padding: 2rem 3rem;
+    padding: 1rem 3rem;
+
+    a {
+        color: var(--color-text);
+        text-decoration: none;
+        transition: color var(--duration-fast) var(--ease);
+
+        &:hover {
+            color: var(--color-brand);
+            text-decoration: underline;
+        }
+    }
+
+    .footer-main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 2rem;
+    }
+
+    .footer-brand {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 2rem;
+
+        .logo {
+            height: 1.4rem;
+            width: auto;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.25rem;
+        }
+    }
+
+    .footer-small {
+        color: var(--color-text-disabled);
+        font: var(--text-body-small);
+    }
+}
+
+@media (max-width: 40rem) {
+    footer {
+        padding: 1rem;
+    }
 }

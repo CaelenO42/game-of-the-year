@@ -75,7 +75,25 @@
         {% endblock %}
     </main>
     <footer>
-        This is the footer.
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a href="/"><img class="logo" src="/images/goty_logo_dark.svg" alt="Game of the Year"></a>
+                <nav aria-label="Footer">
+                    <a href="/">Home</a>
+                    <a href="/api/docs/">API docs</a>
+                    <a href="https://github.com/CaelenO42/game-of-the-year" target="_blank" rel="noopener">GitHub</a>
+                </nav>
+            </div>
+            <p class="footer-credits">
+                Game data from <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB</a>.
+                Store data from <a href="https://store.steampowered.com" target="_blank" rel="noopener">Steam</a>.
+                Stream data from <a href="https://www.twitch.tv" target="_blank" rel="noopener">Twitch</a>.
+            </p>
+        </div>
+        <p class="footer-small">
+            Not affiliated with Valve, IGDB or Twitch. Game titles and images belong to their owners.
+            &copy; 2026.
+        </p>
     </footer>
 
     <dialog id="confirm-dialog">
