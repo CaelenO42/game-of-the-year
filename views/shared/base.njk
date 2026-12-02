@@ -34,7 +34,11 @@
             <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
             <input type="search" name="q" placeholder="Search games...">
         </form>
-        {% if user %}
+        {% if user and not user.username %}
+        <form action="/auth/logout" method="post">
+            <button class="sign-in-btn" type="submit">Sign out</button>
+        </form>
+        {% elif user %}
         <div class="account">
             <a class="profile-link" href="/user/{{ user.username }}">
                 {% if user.profile_picture %} <img class="pfp" src="{{user.profile_picture}}">

@@ -1,24 +1,21 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <script type="module" src="/js/signup.js"></script>
-</head>
-
-<body>
-    <h1>Sign Up</h1>
-    <p>Already have an account? <a href="/login{% if next != '/' %}?next={{ next | urlencode }}{% endif %}">Log in</a></p>
+{% extends "shared/base.njk" %}
+{% block title %}Sign up{% endblock %}
+{% block head %}<script type="module" src="/js/signup.js"></script>{% endblock %}
+{% block page %}auth{% endblock %}
+{% block body %}
+<section class="auth-card">
+    <h1>Sign up</h1>
     <form id="form">
+        <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
         <input id="password" type="password" autocomplete="new-password" required>
         <ul id="password-hint" aria-live="polite"></ul>
+        <label for="confirm-password">Confirm password</label>
         <input id="confirm-password" type="password" autocomplete="new-password" required>
-        <button id="submit" type="submit">Sign Up</button>
+        <button id="submit" type="submit">Sign up</button>
     </form>
-    <p id="error"></p>
-</body>
-
-</html>
+    <p id="error" class="form-error" role="alert"></p>
+    <p class="alt">Already have an account? <a href="/login{% if next != '/' %}?next={{ next | urlencode }}{% endif %}">Log in</a></p>
+</section>
+{% endblock %}
