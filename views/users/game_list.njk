@@ -3,7 +3,7 @@
 {% block page %}profile{% endblock %}
 {% block body %}
 {% from "games/partials/game_card.njk" import card %}
-{% from "shared/pagination.njk" import pager %}
+{% from "shared/pager.njk" import pager %}
 <header class="profile small">
     <a class="user-info" href="/user/{{ profile.username }}">
         {% if profile.profile_picture %}

@@ -2,7 +2,7 @@
 {% block title %}User Management{% endblock %}
 {% block page %}admin{% endblock %}
 {% block body %}
-{% from "shared/pagination.njk" import pager %}
+{% from "shared/pager.njk" import pager %}
 <header>
     <h2>User Management</h2>
     <span class="small">{{ total | number }} {{ 'user' if total == 1 else 'users' }}</span>

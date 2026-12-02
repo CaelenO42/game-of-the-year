@@ -14,6 +14,6 @@
     {{ card(game) }}
     {% endfor %}
 </section>
-{% from "shared/pagination.njk" import pager %}
+{% from "shared/pager.njk" import pager %}
 {{ pager(page, totalPages, '/search?q=' + (query | urlencode)) }}
 {% endblock %}
