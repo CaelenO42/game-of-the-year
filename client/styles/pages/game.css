@@ -447,7 +447,6 @@ main.content.game {
 }
 
 .signin-banner {
-    flex: 1;
     padding: 0.75rem;
     text-align: center;
     background-color: var(--color-surface);
@@ -466,6 +465,17 @@ main.content.game {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+
+    > header a.view-all {
+        color: var(--color-text-secondary);
+        font: var(--text-body-secondary);
+        text-decoration: none;
+        transition: color var(--duration-fast) var(--ease);
+
+        &:hover {
+            color: var(--color-brand);
+        }
+    }
 }
 
 #review-box,
