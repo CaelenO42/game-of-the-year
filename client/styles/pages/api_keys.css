@@ -11,6 +11,21 @@
         gap: 1rem;
     }
 
+    .docs-link {
+        color: var(--color-brand);
+        font: var(--text-body-secondary);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        i {
+            margin-left: 0.25rem;
+            font-size: 0.8em;
+        }
+    }
+
     #key-controls {
         padding: 1rem 1.25rem;
         border-radius: var(--radius);
