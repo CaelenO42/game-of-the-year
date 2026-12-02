@@ -6,8 +6,10 @@
 @import "components/dropdown.css";
 @import "components/scroller.css";
 @import "components/pager.css";
+@import "components/data-table.css";
 @import "pages/home.css";
 @import "pages/game.css";
 @import "pages/api_keys.css";
 @import "pages/search.css";
 @import "pages/profile.css";
+@import "pages/admin.css";
