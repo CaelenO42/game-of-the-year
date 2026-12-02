@@ -1080,3 +1080,7 @@ article.review {
         }
     }
 }
+
+main.content.game {
+    padding-bottom: 5rem;
+}
