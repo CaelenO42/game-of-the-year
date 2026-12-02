@@ -1,5 +1,5 @@
 {% extends "shared/base.njk" %}
-{% block title %}{{ profile.display_name or profile.username }}{% endblock %}
+{% block title %}{{ profile.display_name or profile.username }}'s Games{% endblock %}
 {% block page %}profile{% endblock %}
 {% block body %}
 {% from "games/partials/game_card.njk" import card %}

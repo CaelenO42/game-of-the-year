@@ -66,13 +66,11 @@ export const GAME_FIELDS = [
     "external_games.external_game_source.name",
 ];
 
-// Look-up by id (resync, "similar game" click-through, imports): allows the wider set of types.
 export function getGamesIgdb(ids: number[]) {
     if (ids.length === 0) return Promise.resolve([]);
     return queryGamesIgdb({ where: [`id = (${ids.join(", ")})`], limit: ids.length, types: SEARCHABLE_GAME_TYPES });
 }
 
-// `types` defaults to the tight list, which is what the curated home-page lists want.
 type GameQuery = { where?: string[]; sort?: string; limit: number; types?: readonly number[] };
 
 export async function queryGamesIgdb({ where = [], sort, limit, types = MAIN_GAME_TYPES }: GameQuery): Promise<IgdbGame[]> {

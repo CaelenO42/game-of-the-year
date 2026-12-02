@@ -6,6 +6,8 @@
 }
 
 .navbar {
+    position: relative;
+    z-index: 50;          /* above page content, so the account menu is never covered by a page's own dropdowns */
     width: 100vw;
     height: 72px;
     background: var(--color-bg);
