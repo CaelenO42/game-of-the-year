@@ -18,10 +18,33 @@
         border-radius: var(--radius);
         background-color: var(--color-surface);
 
+        &.small {
+            .user-info {
+                &:hover {
+                    h2,
+                    .placeholder-pfp {
+                        color: var(--color-brand);
+                    }
+                }
+
+                img,
+                .placeholder-pfp {
+                    width: 50px;
+                    height: auto;
+                    aspect-ratio: 1 / 1;
+                    color: var(--color-text-secondary);
+                    border-radius: var(--radius-full);
+                    transition: color var(--duration-fast) var(--ease);
+                }
+            }
+        }
+
         .user-info {
             display: flex;
             gap: 1rem;
             align-items: center;
+            text-decoration: none;
+            color: inherit;
 
             img,
             .placeholder-pfp {
@@ -36,9 +59,11 @@
                 display: flex;
                 flex-direction: column;
 
-                h1 {
+                h1,
+                h2 {
                     line-height: auto;
                     text-box: trim-end;
+                    transition: color var(--duration-fast) var(--ease);
                 }
             }
         }
@@ -54,6 +79,11 @@
                 justify-content: center;
                 padding: 0 1rem;
                 flex-direction: column;
+                text-decoration: none;
+
+                .small {
+                    transition: color var(--duration-fast) var(--ease);
+                }
 
                 &:not(:last-child) {
                     border-right: 1px solid var(--color-border);
@@ -63,6 +93,10 @@
                     font-weight: normal;
                     font-family: "Chivo Mono";
                 }
+            }
+
+            a.stat:hover .small {
+                color: var(--color-brand);
             }
         }
     }
@@ -153,7 +187,7 @@
         }
 
         .review-game {
-            flex: none;   /* never shrink the cover when the header row is tight */
+            flex: none; /* never shrink the cover when the header row is tight */
             color: inherit;
             text-decoration: none;
             transition: color var(--duration-fast) var(--ease);
@@ -211,5 +245,97 @@
 @container (min-width: 880px) {
     .reviews-grid.home {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.game-grid {
+    --gap: 1rem;
+    --min: 150px;
+
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--min), calc((100% - 5 * var(--gap)) / 6))), 1fr));
+}
+
+.list-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem 0;
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+
+    .title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+    }
+
+    .small {
+        color: var(--color-text-secondary);
+        font: var(--text-body-secondary);
+    }
+
+    .sort-menu summary {
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: var(--radius);
+        background-color: var(--color-surface-2);
+        font: var(--text-body-secondary);
+        transition: background-color var(--duration-fast) var(--ease);
+    }
+    .sort-menu summary:hover {
+        background-color: var(--color-border);
+    }
+    .sort-menu .menu a[aria-current] {
+        color: var(--color-brand);
+    }
+
+    .tabs {
+        gap: 0.25rem;
+        margin-inline: -1.25rem;
+        padding-inline: 1.25rem;
+        border-bottom: 1px solid var(--color-border);
+    }
+    .tabs a {
+        flex: none;
+        padding: 0.6rem 0.85rem;
+        margin-bottom: -1px;
+        border-bottom: 2px solid transparent;
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+            color var(--duration-fast) var(--ease),
+            border-color var(--duration-fast) var(--ease);
+    }
+    .tabs a:hover {
+        color: var(--color-text);
+    }
+    .tabs a[aria-current="page"] {
+        color: var(--color-brand);
+        border-bottom-color: var(--color-brand);
+    }
+    .tabs .count {
+        font: var(--text-body-small);
+        font-variant-numeric: tabular-nums;
+        opacity: 0.7;
+    }
+}
+
+.view-all {
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease);
+
+    &:hover {
+        color: var(--color-brand) !important;
     }
 }

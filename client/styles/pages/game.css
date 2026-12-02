@@ -857,6 +857,13 @@ article.review {
             .list-item {
                 display: flex;
                 flex-direction: column;
+                text-decoration: none;
+                color: var(--color-text);
+                transition: color var(--duration-fast) var(--ease);
+
+                .small {
+                    transition: color var(--duration-fast) var(--ease);
+                }
 
                 &.numeric {
                     flex-direction: row;
@@ -870,6 +877,14 @@ article.review {
                         text-align: right;
                         font-family: "Chivo Mono";
                     }
+                }
+            }
+
+            a.list-item:hover {
+                color: var(--color-brand);
+
+                .small {
+                    color: var(--color-text);
                 }
             }
 
@@ -931,6 +946,21 @@ article.review {
                 border-color: var(--status);
                 background: var(--status-bg);
                 color: color-mix(in oklab, var(--status) 10%, var(--color-text));
+            }
+        }
+
+        a.seg {
+            cursor: pointer;
+            transition: filter var(--duration-fast) var(--ease);
+            &:hover,
+            &:focus-visible {
+                filter: brightness(1.15);
+            }
+
+            &::before {
+                content: "";
+                position: absolute;
+                inset: -0.5rem 0;
             }
         }
     }

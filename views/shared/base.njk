@@ -47,6 +47,7 @@
                 </summary>
                 <div class="menu">
                     <a href="/user/{{ user.username }}"><i class="fa-solid fa-user"></i>Profile</a>
+                    <a href="/user/{{ user.username }}/games"><i class="fa-solid fa-gamepad"></i>Games</a>
                     <a href="/settings/api-keys"><i class="fa-solid fa-key"></i>API Keys</a>
                     {% if user.role === 'admin' %}
                     <a href="/admin/users"><i class="fa-solid fa-users"></i>User Management</a>

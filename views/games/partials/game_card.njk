@@ -8,13 +8,9 @@
             {% if game.developer %}<span class="dev">{{ game.developer }}</span>{% endif %}
             {% if game.dateLabel and showDate %}<span class="date">{{ game.dateLabel }}</span>{% endif %}
         </span>
-        {% if showRating %}
+        {% if showRating and game.rating !== undefined and game.rating !== null %}
         <div class="rating">
-            {% if game.rating !== undefined and game.rating !== null %}
             <strong class="score" style="color: var(--rating-{{ (game.rating // 10) * 10 }})">{{ game.rating }}</strong>
-            {% else %}
-            <strong class="score none">NR</strong>
-            {% endif %}
             {% if game.ratedLabel %}<span class="small rated-on">{{ game.ratedLabel }}</span>{% endif %}
         </div>
         {% endif %}

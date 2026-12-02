@@ -2,6 +2,7 @@
 {% block title %}{{ profile.display_name or profile.username }}{% endblock %}
 {% block page %}profile{% endblock %}
 {% block body %}
+{% set gamesUrl = '/user/' ~ (profile.username | urlencode) ~ '/games' %}
 {% from "games/partials/game_card.njk" import card %}
 <header class="profile">
     <div class="user-info">
@@ -19,10 +20,17 @@
     </div>
     <div class="stats">
         {% for stat in view.stats %}
+        {% if stat.view %}
+        <a class="stat" href="{{ gamesUrl }}?view={{ stat.view }}">
+            <h1>{{ stat.value | number }}</h1>
+            <span class="small">{{ stat.label }}</span>
+        </a>
+        {% else %}
         <div class="stat">
             <h1>{{ stat.value | number }}</h1>
             <span class="small">{{ stat.label }}</span>
         </div>
+        {% endif %}
         {% endfor %}
     </div>
 </header>
@@ -32,6 +40,7 @@
         <section class="favorites">
             <header>
                 <h3>Favorites</h3>
+                <a class="view-all small" href="{{ gamesUrl }}?view=favorites">View all</a>
             </header>
             <div class="scroller-wrap">
                 <button type="button" class="scroller-btn" data-scroller-prev aria-label="Scroll left">
@@ -50,6 +59,7 @@
         <section class="profile-section best">
             <header>
                 <h3>Best of {{ view.year }}</h3>
+                <a class="view-all small" href="{{ gamesUrl }}?view=best">View all</a>
             </header>
             <div class="profile-grid">
                 {% for game in view.top %}{{ card(game, false, true) }}{% endfor %}
@@ -60,6 +70,7 @@
         <section class="profile-section recents">
             <header>
                 <h3>Recently Rated</h3>
+                <a class="view-all small" href="{{ gamesUrl }}?view=rated">View all</a>
             </header>
             <div class="profile-grid">
                 {% for game in view.recents %}{{ card(game, false, true) }}{% endfor %}
@@ -73,7 +84,7 @@
             <div class="profile-reviews">
                 {% if view.reviews.length %}
                 {% for review in view.reviews %}
-                    {% set hideAuthor = true %}
+                {% set hideAuthor = true %}
                 {% include "reviews/partials/review_item.njk" %}
                 {% endfor %}
                 {% else %}
