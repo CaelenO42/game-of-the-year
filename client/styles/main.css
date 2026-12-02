@@ -8,5 +8,6 @@
 @import "components/pager.css";
 @import "pages/home.css";
 @import "pages/game.css";
+@import "pages/api_keys.css";
 @import "pages/search.css";
 @import "pages/profile.css";
