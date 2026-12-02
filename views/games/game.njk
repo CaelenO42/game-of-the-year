@@ -1,63 +1,254 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <style>
-        iframe {
-            width: 50vw;
-            height: auto;
-            aspect-ratio: 16 / 9;
-        }
-    </style>
-    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
-        integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/htmx-ext-sse@2.2.4"
-        integrity="sha384-A986SAtodyH8eg8x8irJnYUk7i9inVQqYigD6qZ9evobksGNIXfeFvDwLSHcp31N"
-        crossorigin="anonymous"></script>
-    <script type="module" src="/js/confirm.js"></script>
-</head>
-
-<body hx-ext="sse" sse-connect="/game/{{ game.id }}/events">
-    <p>{{ game.name }}</p>
-    <p>{{ game.summary }}</p>
-    <p>{{ game.total_review_count }}</p>
-    <h3>Game Stats</h3>
-    {% include "games/partials/game_stats.njk" %}
-    <img src="https://images.igdb.com/igdb/image/upload/t_cover_big/{{ game.cover_image_id }}.jpg">
-    {% if steam and steam.data %}
-    <h3>Steam Info</h3>
-    <p>Total Reviews: {{ steam.steam_reviews_total }}</p>
-    <p>Positive Reviews: {{ steam.steam_reviews_positive }}</p>
-    <p>Review Percentage: {{ (steam.steam_reviews_positive / steam.steam_reviews_total) * 100 }}</p>
-    {% if steam.data.is_free %}
-    <p>This game is free</p>
-    {% endif %}
-    {% if steam.data.metacritic %}
-    <p>Metascore: {{ steam.data.metacritic.score }}</p>
-    {% endif %}
-    {% endif %}
-    {% if user %}
-    {% include "games/partials/user_game_controls.njk" %}
-    {% include "reviews/partials/review_form.njk" %}
-    {% else %}
-    <a href="/login?next={{ ('/game/' + game.id) | urlencode }}">Log in to rate</a>
-    {% endif %}
-    <h3>User Reviews</h3>
-    {% include "reviews/partials/review_list.njk" %}
-    {% if twitch and twitch.streams %}
-    <h3>Twitch Info</h3>
-    <p>Viewers on top {{ twitch.streams.length }} streams: {{ twitch.total_viewers.toLocaleString('en-US') }}</p>
-    {% for stream in twitch.streams.slice(0, 5) %}
-    <iframe loading="lazy"
-        src="https://player.twitch.tv/?channel={{ stream.user_login }}&parent={{ host | urlencode }}&autoplay={{ 'true' if loop.first else 'false' }}">
-    </iframe>
-    {% endfor %}
-    {% endif %}
-    {% include "shared/confirm_dialog.njk" %}
-</body>
-
-</html>
+{% extends "shared/base.njk" %}
+{% block title %}{{ game.name }} - {{ game.developers[0] }}{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/htmx-ext-sse@2.2.4"
+    integrity="sha384-A986SAtodyH8eg8x8irJnYUk7i9inVQqYigD6qZ9evobksGNIXfeFvDwLSHcp31N"
+    crossorigin="anonymous"></script>
+{% endblock %}
+{% block htmx %}hx-ext="sse" sse-connect="/game/{{ game.id }}/events"{% endblock %}
+{% from "games/partials/rating_ring.njk" import ring %}
+{% block hero %}
+<section class="top" style="--bg: url(https://images.igdb.com/igdb/image/upload/t_1080p/{{ game.artwork }}.webp)">
+    <div class="content">
+        <header>
+            <div class="title">
+                <h1>{{ game.name }}</h1>
+                <span>{{ game.developers | join(", ") }}</span>
+            </div>
+            <div class="game-actions">
+                {% if user and user.role === 'admin' %}
+                <span class="small">Last synced {{ game.last_synced_at | timeAgo }}</span>
+                <button type="button" class="tooltip-btn" data-tooltip="Refresh Data" aria-label="Refresh game data"
+                    hx-post="/admin/games/{{ game.id }}/refresh" hx-swap="none" hx-disabled-elt="this">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+                {% endif %}
+                {% include "games/partials/user_game_collection.njk" %}
+            </div>
+        </header>
+        <div class="groups">
+            <img fetchpriority="high" id="cover" src="https://images.igdb.com/igdb/image/upload/t_cover_big/{{ game.cover_image_id }}.webp">
+            <div class="ratings box">
+                <div class="container">
+                    <h3>User Score</h3>
+                    {% include "games/partials/game_stats.njk" %}
+                </div>
+                <div class="container">
+                    <h3>Critic Score</h3>
+                    <div class="rating">
+                        {{ ring(game.igdb_aggregated_rating, game.igdb_aggregated_rating_count) }}
+                        <span>Based on <strong>{{ (game.igdb_aggregated_rating_count or 0) | number }}</strong> reviews</span>
+                    </div>
+                </div>
+            </div>
+            <div class="details box">
+                <h3>Details</h3>
+                {% if game.first_release_date %}
+                <div class="list-item">
+                    <div class="value">{{ game.first_release_date | ordinalDate }}</div>
+                    <span class="title">/ released</span>
+                </div>
+                {% endif %}
+                {% if game.developers.length %}
+                <div class="list-item">
+                    {% for developer in game.developers %}
+                    <div class="value">{{ developer }}{% if not loop.last %},{% endif %}</div>
+                    {% endfor %}
+                    <span class="title">/ developers</span>
+                </div>
+                {% endif %}
+                {% if game.publishers.length %}
+                <div class="list-item">
+                    {% for publisher in game.publishers %}
+                    <div class="value">{{ publisher }}{% if not loop.last %},{% endif %}</div>
+                    {% endfor %}
+                    <span class="title">/ publishers</span>
+                </div>
+                {% endif %}
+                {% if game.genres.length %}
+                <div class="list-item">
+                    {% for genre in game.genres %}
+                    <div class="value">{{ genre.name }}{% if not loop.last %},{% endif %}</div>
+                    {% endfor %}
+                    <span class="title">/ genres</span>
+                </div>
+                {% endif %}
+                {% if game.igdb_data.game_engines.length %}
+                <div class="list-item">
+                    {% for engine in game.igdb_data.game_engines %}
+                    <div class="value">{{ engine.name }}{% if not loop.last %},{% endif %}</div>
+                    {% endfor %}
+                    <span class="title">/ game engines</span>
+                </div>
+                {% endif %}
+                {% if game.platforms.length %}
+                <div class="list-item">
+                    {% for platform in game.platforms %}
+                    <div class="value"><i class="{{ platform.icon }}"></i>
+                        {{ platform.name }}{% if not loop.last %},{% endif %}</div>
+                    {% endfor %}
+                    <span class="title">/ platforms</span>
+                </div>
+                {% endif %}
+                {% set trustedLinks = (game.links or []) | selectattr('trusted') %}
+                {% if trustedLinks.length %}
+                <div class="list-item">
+                    {% for link in trustedLinks %}
+                    <a class="value link" href="{{ link.url }}" target="_blank"><i class="{{ link.icon }}"></i></a>
+                    {% endfor %}
+                    <span class="title">/ links</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <span>{{ game.summary }}</span>
+    </div>
+</section>
+{% endblock %}
+{% block page %}game{% endblock %}
+{% block body %}
+<section class="main">
+    <div class="left">
+        {% if user %}
+        <section class="inputs">
+            {% include "games/partials/user_game_rating.njk" %}
+            {% include "reviews/partials/review_form.njk" %}
+        </section>
+        {% else %}
+        <a class="signin-banner" href="/login">
+            <strong>Sign In</strong> to rate and review games!
+        </a>
+        {% endif %}
+        {% include "reviews/partials/review_list.njk" %}
+        {% if twitch.streams.length %}
+        <section class="twitch">
+            <header>
+                <h3>Live on Twitch</h3>
+                <span class="small">
+                    <span class="stat">
+                        <i class="fa-solid fa-eye"></i>
+                        {{ twitch.total_viewers | number }}
+                    </span>
+                    <span class="stat">
+                        <i class="fa-solid fa-display"></i>
+                        {{ twitch.streams.length }}
+                    </span>
+                </span>
+            </header>
+            <div class="scroller-wrap">
+                <button type="button" class="scroller-btn" data-scroller-prev aria-label="Scroll left">
+                    <i class="fa-solid fa-angle-left"></i>
+                </button>
+                <div class="streams" data-scroller>
+                    {% for stream in twitch.streams %}
+                    <a href="{{ stream.channelUrl }}" target="_blank">
+                        <img src="{{ stream.thumbnail }}">
+                        <span class="title">{{ stream.title }}</span>
+                        <div class="desc">
+                            <span class="small">{{ stream.user_name }}</span>
+                            <span class="viewers small"><i class="fa-solid fa-eye"></i>{{ stream.viewer_count | number }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <button type="button" class="scroller-btn" data-scroller-next aria-label="Scroll right">
+                    <i class="fa-solid fa-angle-right"></i>
+                </button>
+            </div>
+        </section>
+        {% endif %}
+        {% if game.similar.length %}
+        <section class="similar-games">
+            <h3>Similar Games</h3>
+            <div class="scroller-wrap">
+                <button type="button" class="scroller-btn" data-scroller-prev aria-label="Scroll left">
+                    <i class="fa-solid fa-angle-left"></i>
+                </button>
+                <div class="similar" data-scroller>
+                    {% for s in game.similar %}
+                    <a href="{{ s.href }}">
+                        <img src="{{ s.coverUrl }}">
+                        <span class="title">{{ s.name }}</span>
+                        {% if s.year %}<time>{{ s.year }}</time>{% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+                <button type="button" class="scroller-btn" data-scroller-next aria-label="Scroll right">
+                    <i class="fa-solid fa-angle-right"></i>
+                </button>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+    <div class="right">
+        {% include "games/partials/community.njk" %}
+        {% if steam %}
+        {% if steam.metascore %}
+        <div class="item">
+            <header>
+                <h3>Metascore</h3>
+                <a href="{{ steam.metascore.url }}" target="_blank" rel="noopener">View</a>
+            </header>
+            <div class="metascore">
+                <span class="score {{ steam.metascore.tone }}">
+                    <span>{{ steam.metascore.score }}</span></span>
+                <span class="text">{{ steam.metascore.label }}</span>
+            </div>
+        </div>
+        {% endif %}
+        <div class="item">
+            <header>
+                <h3>Steam</h3>
+                <a href="{{ steam.storeUrl }}" target="_blank" rel="noopener">View</a>
+            </header>
+            <div class="body">
+                <div class="list-item">
+                    <span>
+                        {{ steam.reviews.description }}
+                        <span
+                            class="steam score {{ steam.reviews.tone }}">({{ steam.reviews.total | number }})</span>
+                    </span>
+                    {% if steam.reviews.total > 0 %}
+                    <span class="small">{{ steam.reviews.percentPositive | round }}%
+                        Positive</span>
+                    {% else %}
+                    <span class="small">Reviews</span>
+                    {% endif %}
+                </div>
+                {% if steam.price %}
+                <div class="list-item">
+                    <span>
+                        {% if steam.price.isFree %}
+                        Free to Play
+                        {% else %}
+                        {{ steam.price.current }}
+                        {% endif %}
+                    </span>
+                    {% if steam.price.discountPercent > 0 %}
+                    <span class="small">
+                        <span class="green"> -{{ steam.price.discountPercent }}% (was{{ steam.price.original }})</span>
+                    </span>
+                    {% else %}
+                    <span class="small">Price</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if steam.controller %}
+                <div class="list-item">
+                    <span>{{ steam.controller.label }}</span>
+                    <span class="small">Controller Support</span>
+                </div>
+                {% endif %}
+                {% if steam.features.length %}
+                <div class="chips">
+                    {% for f in steam.features %}
+                    <span class="chip{{ ' flag' if f.flag }}"><i class="{{ f.icon }}"></i> {{ f.label }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

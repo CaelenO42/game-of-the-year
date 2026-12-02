@@ -1,4 +1,4 @@
-import type { IgdbGame } from "../igdb/types.js";
+import type { IgdbGame, IgdbInvolvedCompany } from "../igdb/types.js";
 import { pool } from "./pool.js";
 
 type GameRow = {
@@ -12,12 +12,14 @@ type GameRow = {
   igdb_aggregated_rating: number | null;
   igdb_aggregated_rating_count: number | null;
   igdb_data: IgdbGame;
+  last_synced_at: Date;
 };
 type GenreRow = { name: string; slug: string };
 type PlatformRow = { name: string; abbreviation: string | null; slug: string };
 
 export type GameSearchResult = Pick<GameRow, "id" | "name" | "cover_image_id" | "first_release_date"> & {
   popularity: number;
+  involved_companies: IgdbInvolvedCompany[];
 };
 
 export type GameDetail = GameRow & {
@@ -103,7 +105,7 @@ export async function saveGame(game: IgdbGame):Promise<number> {
 
 export async function getGame(id: number):Promise<GameDetail | undefined> {
     const gameData = await pool.query<GameRow>(`
-        SELECT id, igdb_id, name, summary, cover_image_id, first_release_date, igdb_rating_count, igdb_aggregated_rating, igdb_aggregated_rating_count, igdb_data
+        SELECT id, igdb_id, name, summary, cover_image_id, first_release_date, igdb_rating_count, igdb_aggregated_rating, igdb_aggregated_rating_count, igdb_data, last_synced_at
         FROM game
         WHERE id = $1
     `, [id]);
@@ -131,6 +133,16 @@ export async function getGame(id: number):Promise<GameDetail | undefined> {
     return {...game, genres: genres.rows, platforms: platforms.rows};
 }
 
+export async function getGameByIgdbId(igdbId: number): Promise<GameRow | undefined> {
+     const gameData = await pool.query<GameRow>(`
+        SELECT id, igdb_id, name, summary, cover_image_id, first_release_date, igdb_rating_count, igdb_aggregated_rating, igdb_aggregated_rating_count, igdb_data, last_synced_at
+        FROM game
+        WHERE igdb_id = $1
+    `, [igdbId]);
+
+    return gameData.rows[0];
+}
+
 export function sqlEscape(s: string):string | undefined {
     if (typeof s !== "string") return;
     return s.replaceAll(/([\\_%])/g, "\\$1");
@@ -151,7 +163,7 @@ export async function searchGames(query: string, offset: number = 0, limit: numb
     query = query.slice(0, 99).trim();
     if (query.length === 0) return { results: [], total: 0 };
     const gameData = await pool.query<GameSearchRow>(`
-        SELECT id, name, cover_image_id, first_release_date, popularity, count(*) OVER() AS total
+        SELECT id, name, cover_image_id, first_release_date, popularity, igdb_data->'involved_companies' AS involved_companies, count(*) OVER() AS total
         FROM game
         WHERE name ILIKE '%' || $1 || '%'
         OR $2 <% name

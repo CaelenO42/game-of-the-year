@@ -1,0 +1,32 @@
+.pager {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    justify-content: center;
+
+    a,
+    .current {
+        min-width: 2rem;
+        height: 2rem;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius);
+        text-decoration: none;
+        background: var(--color-surface);
+        transition: all var(--duration-fast) var(--ease);
+        color: var(--color-text);
+    }
+
+    .current {
+        background: var(--color-brand);
+        color: var(--color-on-brand);
+    }
+
+    a:hover {
+        background: var(--color-surface-2);
+    }
+
+    .gap {
+        color: var(--color-text-secondary);
+    }
+}

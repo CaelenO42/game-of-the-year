@@ -6,6 +6,10 @@ import { validateRole } from "../validation/roles.js";
 import { deleteReviewById } from "../db/userReviews.js";
 import { publish } from "../realtime/live.js";
 import consola from "consola";
+import { findGame } from "./helpers.js";
+import { getGamesIgdb } from "../igdb/games.js";
+import { saveGame } from "../db/games.js";
+import { getSteamData } from "../services/steamData.js";
 
 export const adminRouter = Router();
 adminRouter.use('/admin', requireAuth, requireRole('admin'));
@@ -80,4 +84,19 @@ adminRouter.delete('/admin/reviews/:id', async (req, res) => {
         return res.end();
     }
     return res.status(200).end();
+})
+
+adminRouter.post('/admin/games/:id/refresh', async (req, res) => {
+    const game = await findGame(req, res);
+    if (!game) return;
+
+    const igdbGame = await getGamesIgdb([game.igdb_id]);
+    if (!igdbGame[0]) return res.status(502).json({ error: 'Could not find IGDB game'});
+    saveGame(igdbGame[0]);
+    const steamData = await getSteamData(game.id, { force: true });
+
+    consola.info(`admin ${req.user?.display_name ?? req.user?.username} (id: ${req.user?.id}) refreshed game ${game.id}`);
+
+    res.set('HX-Refresh', 'true');
+    res.status(204).end();
 })

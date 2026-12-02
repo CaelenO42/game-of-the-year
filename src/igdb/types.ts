@@ -1,5 +1,6 @@
 export type IgdbGame = {
   id: number;
+  artworks?: { image_id: string, image_type?: number; }[];
   age_ratings?: IgdbAgeRating[];
   aggregated_rating?: number;
   aggregated_rating_count?: number;
@@ -18,6 +19,7 @@ export type IgdbGame = {
   updated_at: number;
   websites?: IgdbWebsite[];
   total_rating_count?: number;
+  hypes?: number;
 };
 
 export type IgdbAgeRating = {
@@ -66,8 +68,13 @@ export type IgdbReleaseDate = {
 }
 
 export type IgdbSimilarGame = {
+  id: number;
   name: string;
   cover?: { image_id: string };
+  first_release_date?: number;
+  aggregated_rating?: number;
+  total_rating_count?: number;
+  game_type?: number;
 }
 
 export type IgdbWebsite = {
@@ -79,7 +86,6 @@ export type IgdbWebsite = {
   };
 }
 
-// Genre Type
 export type IgdbGenre = {
   id: number;
   name: string;

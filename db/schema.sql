@@ -31,8 +31,10 @@ CREATE TABLE IF NOT EXISTS game_steam (
     fetched_at TIMESTAMPTZ,
     steam_reviews_positive INTEGER,
     steam_reviews_total INTEGER,
+    steam_reviews_desc TEXT,
     reviews_fetched_at TIMESTAMPTZ
 );
+ALTER TABLE game_steam ADD COLUMN IF NOT EXISTS steam_reviews_desc TEXT;
 
 CREATE TABLE IF NOT EXISTS platform (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -127,12 +129,14 @@ CREATE TABLE IF NOT EXISTS user_game (
 
     favorited_at TIMESTAMPTZ,
     library_added_at TIMESTAMPTZ,
+    rated_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     PRIMARY KEY (user_id, game_id),
     CHECK (num_nonnulls(status, rating, favorited_at, library_added_at) > 0)
 );
+ALTER TABLE user_game ADD COLUMN IF NOT EXISTS rated_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS user_game_game_id_idx ON user_game (game_id);
 
 CREATE TABLE IF NOT EXISTS user_review (

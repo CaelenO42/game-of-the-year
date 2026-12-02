@@ -1,0 +1,49 @@
+{% extends "shared/base.njk" %}
+{% block title %}{{ profile.display_name or profile.username }}'s Games{% endblock %}
+{% block page %}profile{% endblock %}
+{% block body %}
+{% from "games/partials/game_card.njk" import card %}
+{% from "shared/pager.njk" import pager %}
+<header class="profile small">
+    <a class="user-info" href="/user/{{ profile.username }}">
+        {% if profile.profile_picture %}
+        <img class="avatar" src="{{ profile.profile_picture }}" referrerpolicy="no-referrer" alt="">
+        {% else %}
+        <i class="fa-solid fa-circle-user avatar placeholder-pfp"></i>
+        {% endif %}
+        <div class="who">
+            <h2>{{ profile.display_name or profile.username }}</h2>
+            <span>@{{ profile.username }}</span>
+        </div>
+    </a>
+</header>
+<header class="list-header">
+    <div class="title-row">
+        <h2>{{ label }} <span class="small">{{ total | number }} {{ 'game' if total == 1 else 'games' }}</span></h2>
+
+        <details class="sort-menu" data-dropdown="compact">
+            <summary>
+                <span class="small">Sort</span> {{ sortLabel }}
+                <i class="fa-solid fa-angle-down"></i>
+            </summary>
+            <div class="menu">
+                {% for p in presets %}
+                <a href="{{ p.href }}" {% if p.active %} aria-current="true" {% endif %}>{{ p.label }}</a>
+                {% endfor %}
+            </div>
+        </details>
+    </div>
+
+    <nav class="tabs" aria-label="Game lists" data-scroller>
+        {% for tab in tabs %}
+        <a href="{{ tab.href }}" {% if tab.active %} aria-current="page" {% endif %}>
+            {{ tab.label }}{% if tab.count !== null %} <span class="count">{{ tab.count | number }}</span>{% endif %}
+        </a>
+        {% endfor %}
+    </nav>
+</header>
+<div class="game-grid">
+    {% for game in games %}{{ card(game, false, true) }}{% endfor %}
+</div>
+{{ pager(page, totalPages, baseUrl) }}
+{% endblock %}

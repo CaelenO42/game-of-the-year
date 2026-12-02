@@ -1,28 +1,59 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Document</title>
-  <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
-  <link rel="shortcut icon" href="/favicon/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-  <meta name="apple-mobile-web-app-title" content="Game of the Year" />
-  <link rel="manifest" href="/favicon/site.webmanifest" />
-</head>
-
-<body>
-  <h1>Welcome to Game of the Year!</h1>
-  {% if user %}
-    <p>You are logged in as {{ user.display_name or user.username }}</p>
-  {% else %}
-    <a href="/login">Log in</a>
-  {% endif %}
-  <form action="/search" method="get">
-    <input type="search" name="q" placeholder="Search for a game...">
-  </form>
-</body>
-
-</html>
+{% extends "shared/base.njk" %}
+{% block title %}Home{% endblock %}
+{% block page %}home{% endblock %}
+{% block body %}
+{% from "games/partials/game_card.njk" import card %}
+{% if lists.newReleases.length %}
+<section class="new card-list">
+    <h2>New Releases</h2>
+    <div class="cards home">
+        {% for game in lists.newReleases %}
+        {{ card(game) }}
+        {%  endfor %}
+    </div>
+</section>
+{% endif %}
+<div class="split">
+    {% if lists.anticipated.length %}
+    <section class="anticipated card-list">
+        <h2>Anticipated Games</h2>
+        <div class="cards home">
+            {% for game in lists.anticipated %}
+            {{ card(game) }}
+            {%  endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% if lists.topCritics.length %}
+    <section class="anticipated card-list">
+        <h2>Critics' Best</h2>
+        <div class="list home">
+            {% from "games/partials/rating_ring.njk" import ring %}
+            {% for game in lists.topCritics %}
+            <a class="home-list" href="/game/{{ game.id }}-{{ game.name | slugify }}">
+                <img src="https://images.igdb.com/igdb/image/upload/t_cover_big/{{ game.coverImageId }}.webp">
+                <div>
+                    <h4>{{ game.name }}</h4>
+                    <span class="byline small" title="{{ game.byline }}">
+                        {% if game.developer %}<span class="dev">{{ game.developer }}</span>{% endif %}
+                        {% if game.dateLabel %}<span class="date">{{ game.dateLabel }}</span>{% endif %}
+                    </span>
+                    {{ ring(game.criticScore, game.criticCount) }}
+                </div>
+            </a>
+            {%  endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% if reviews.length %}
+<section class="reviews card-list">
+    <h2>Recent User Reviews</h2>
+    <div class="reviews-grid home">
+        {% for review in reviews %}
+        {% include "reviews/partials/review_item.njk" %}
+        {%  endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+.reviews-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    .reviews-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        img {
+            width: 4.5rem;
+            height: auto;
+            border-radius: var(--radius);
+        }
+
+        > div {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .back {
+            color: var(--color-text-secondary);
+            font: var(--text-body-secondary);
+            text-decoration: none;
+            transition: color var(--duration-fast) var(--ease);
+
+            &:hover {
+                color: var(--color-brand);
+            }
+        }
+    }
+
+    #review-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .right .box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 1rem 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background-color: var(--color-bg);
+    }
+
+    .single-review {
+        max-width: 50rem;
+    }
+
+    .empty {
+        color: var(--color-text-secondary);
+    }
+}

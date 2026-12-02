@@ -1,0 +1,21 @@
+<div class="item">
+    <header>
+        <h3>{{ distributionTitle or "Rating Distribution" }}</h3>
+    </header>
+    {% if community.totalRatings > 0 %}
+    <div class="histogram" role="img" aria-label="Rating distribution">
+        {% for b in community.buckets | reverse %}
+        <div class="row" data-tooltip="{{ b.count | number }} rating{{ 's' if b.count != 1 }}">
+            <span class="label">{{ b.range }}</span>
+            <span class="track">
+                <span class="bar"
+                    style="--pct: {{ b.heightPercent }}; --rating-color: var(--rating-{{ b.low }})"></span>
+                <span class="value">{{ b.share }}%</span>
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <span class="small">{{ distributionEmpty or "Be the first to rate this game!" }}</span>
+    {% endif %}
+</div>

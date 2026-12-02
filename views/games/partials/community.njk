@@ -1,0 +1,5 @@
+<div class="card-stack" id="game-community" hx-get="/game/{{ game.id }}/community"
+    hx-trigger="stats-changed from:body, sse:stats-changed" hx-swap="outerHTML">
+    {% include "games/partials/status_breakdown.njk" %}
+    {% include "games/partials/rating_distribution.njk" %}
+</div>

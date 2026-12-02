@@ -1,25 +1,20 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-</head>
-
-<body>
+{% extends "shared/base.njk" %}
+{% block title %}Choose a username{% endblock %}
+{% block page %}auth{% endblock %}
+{% block body %}
+<section class="auth-card">
     <h1>One more step</h1>
-    <p>Choose your username</p>
+    <p class="lead">Choose your username.</p>
     <form method="post" action="/onboarding">
-        <input id="username" name="username" type="text" placeholder="Username" autocomplete="username"
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username"
             minlength="{{ usernameMin }}" maxlength="{{ usernameMax }}" value="{{ username }}"
             autocapitalize="off" autocorrect="off" required>
         <input id="next" name="next" type="hidden" value="{{ next }}">
-        <button type="submit">Submit</button>
+        <button type="submit">Continue</button>
     </form>
     {% if error %}
-    <p>{{ error }}</p>
+    <p class="form-error" role="alert">{{ error }}</p>
     {% endif %}
-</body>
-
-</html>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% from "games/partials/rating_ring.njk" import ring %}
+<div id="user-game-rating">
+    {% if editing %}
+    <form class="user-rating" hx-post="/game/{{ game.id }}/rating" hx-target="#user-game-rating" hx-swap="outerHTML">
+        <label for="rating">Your rating:</label>
+        <input autofocus type="number" name="rating" min="0" max="100" step="1"
+            value="{% if userGame and userGame.rating !== null %}{{ userGame.rating }}{% endif %}">
+        <button type="submit">Rate</button>
+    </form>
+    {% else %}
+    <div class="user-rating">
+        <span>Your rating:</span>
+        {{ ring(userGame.rating, 1 if userGame and userGame.rating !== null else 0, true) }}
+        <div class="buttons">
+            <button type="button" hx-get="/game/{{ game.id }}/rating/edit" hx-target="#user-game-rating"
+                hx-swap="outerHTML" class="tooltip-btn" data-tooltip="Edit">
+                <i class="fa-solid fa-pencil"></i>
+            </button>
+
+            {% if userGame and userGame.rating !== null %}
+            <button type="button" hx-delete="/game/{{ game.id }}/rating" hx-target="#user-game-rating"
+                hx-swap="outerHTML" class="tooltip-btn delete-btn" data-tooltip="Delete"
+                hx-confirm="Remove your rating?">
+                <i class="fa-solid fa-trash-alt"></i>
+            </button>
+
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    <form hx-post="/game/{{ game.id }}/status" hx-trigger="change" hx-target="#user-game-rating" hx-swap="outerHTML">
+        <label for="status">Your status:</label>
+        <select name="status">
+            <option value="">No status</option>
+            {% for s in STATUSES %}
+            <option value="{{ s }}" {% if userGame and userGame.status == s %}selected{% endif %}>
+                {{ s | replace('_', ' ') | capitalize }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>

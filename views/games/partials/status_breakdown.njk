@@ -1,0 +1,38 @@
+<div class="item">
+    <header>
+        <h3>{{ statusTitle or "Community" }}</h3>
+    </header>
+    <div class="body">
+        {% for item in community.counts %}
+        <div class="list-item numeric">
+            <span class="small">{{ item.label }}</span>
+            <span class="count">{{ item.value | number }}</span>
+        </div>
+        {% endfor %}
+        <hr>
+        {% for item in community.statuses %}
+        {% if gamesUrl %}
+        <a class="list-item numeric" href="{{ gamesUrl }}?view={{ item.status }}">
+            <span class="small">{{ item.label }}</span>
+            <span class="count">{{ item.value | number }}</span>
+        </a>
+        {% else %}
+        <div class="list-item numeric">
+            <span class="small">{{ item.label }}</span>
+            <span class="count">{{ item.value | number }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% if community.totalStatuses > 0 %}
+        <div class="status-bar" role="img" aria-label="Status breakdown">
+            {% set segTag = 'a' if gamesUrl else 'span' %}
+            {% for s in community.statuses %}{% if s.value > 0 %}
+            <{{ segTag }} class="seg s-{{ s.status }}" style="flex-grow: {{ s.value }}"
+                {% if gamesUrl %}href="{{ gamesUrl }}?view={{ s.status }}"
+                aria-label="{{ s.label }}: {{ s.value | number }}" {% endif %}
+                data-tooltip="{{ s.label }}: {{ s.value | number }}"></{{ segTag }}>
+            {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>

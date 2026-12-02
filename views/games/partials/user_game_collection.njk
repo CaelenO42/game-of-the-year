@@ -1,0 +1,30 @@
+{% set isFav = userGame and userGame.favorited_at %}
+{% set isLib = userGame and userGame.library_added_at %}
+
+<div id="user-game-collection">
+    <form hx-post="/game/{{ game.id }}/favorite" hx-target="#user-game-collection" hx-swap="outerHTML">
+        <input type="hidden" name="favorite" value="{{ 'false' if userGame and userGame.favorited_at else 'true' }}">
+        <button type="submit" class="tooltip-btn" data-tooltip="{{ 'Unfavorite' if isFav else 'Favorite' }}"
+            aria-pressed="{{ 'true' if isFav else 'false' }}">
+            {% if isFav %}
+            <i class="fa-solid fa-heart"></i>
+            {% else %}
+            <i class="fa-regular fa-heart"></i>
+            {% endif %}
+        </button>
+    </form>
+
+    <form hx-post="/game/{{ game.id }}/library" hx-target="#user-game-collection" hx-swap="outerHTML transition:true">
+        <input type="hidden" name="library" value="{{ 'false' if userGame and userGame.library_added_at else 'true' }}">
+        <button id="lib-btn" type="submit" class="tooltip-btn"
+            data-tooltip="{{ 'Remove from Library' if isLib else 'Add to Library' }}"
+            aria-pressed="{{ 'true' if isLib else 'false' }}">
+            <span class="lib-icon">
+                {% if isLib %}
+                <i class="fa-solid fa-check"></i>
+                {% else %}
+                <i class="fa-solid fa-plus"></i>
+                {% endif %}
+            </span>
+    </form>
+</div>

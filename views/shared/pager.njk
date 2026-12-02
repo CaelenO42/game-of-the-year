@@ -1,0 +1,14 @@
+{% macro pager(page, totalPages, base) %}
+{% if totalPages > 1 %}
+{% set sep = '&' if '?' in base else '?' %}
+<nav class="pager" aria-label="Pagination">
+    {% if page > 1 %}<a href="{{ base }}{{ sep }}p={{ page - 1 }}" rel="prev" aria-label="Previous page"><i class="fa-solid fa-angle-left"></i></a>{% endif %}
+    {% for p in pageWindow(page, totalPages) %}
+        {% if p === null %}<span class="gap">…</span>
+        {% elif p === page %}<span class="current" aria-current="page">{{ p }}</span>
+        {% else %}<a href="{{ base }}{{ sep }}p={{ p }}">{{ p }}</a>{% endif %}
+    {% endfor %}
+    {% if page < totalPages %}<a href="{{ base }}{{ sep }}p={{ page + 1 }}" rel="next" aria-label="Next page"><i class="fa-solid fa-angle-right"></i></a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

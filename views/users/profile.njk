@@ -1,18 +1,105 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    </head>
-
-<body>
-    <h1>{{ profile.display_name or profile.username }}</h1>
-    <p>Account created at {{ profile.created_at }}</p>
-    <time datetime="{{ profile.created_at.toISOString() }}"
-        title="{{ profile.created_at | fullDate }}">
-        {{ profile.created_at | timeAgo }}
-    </time>
-</body>
-</html>
+{% extends "shared/base.njk" %}
+{% block title %}{{ profile.display_name or profile.username }}{% endblock %}
+{% block page %}profile{% endblock %}
+{% block body %}
+{% set gamesUrl = '/user/' ~ (profile.username | urlencode) ~ '/games' %}
+{% from "games/partials/game_card.njk" import card %}
+<header class="profile">
+    <div class="user-info">
+        {% if profile.profile_picture %}
+        <img class="avatar" src="{{ profile.profile_picture }}" referrerpolicy="no-referrer" alt="">
+        {% else %}
+        <i class="fa-solid fa-circle-user avatar placeholder-pfp"></i>
+        {% endif %}
+        <div class="who">
+            <h1>{{ profile.display_name or profile.username }}</h1>
+            <span>@{{ profile.username }}</span>
+            <time class="small" datetime="{{ profile.created_at.toISOString() }}"
+                title="{{ profile.created_at | fullDate }}">Joined {{ profile.created_at | fullDate }}</time>
+        </div>
+    </div>
+    <div class="stats">
+        {% for stat in view.stats %}
+        {% if stat.view %}
+        <a class="stat" href="{{ gamesUrl }}?view={{ stat.view }}">
+            <h1>{{ stat.value | number }}</h1>
+            <span class="small">{{ stat.label }}</span>
+        </a>
+        {% else %}
+        <div class="stat">
+            <h1>{{ stat.value | number }}</h1>
+            <span class="small">{{ stat.label }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</header>
+<section class="main">
+    <div class="left">
+        {% if view.favorites.length %}
+        <section class="favorites">
+            <header>
+                <h3>Favorites</h3>
+                <a class="view-all small" href="{{ gamesUrl }}?view=favorites">View all</a>
+            </header>
+            <div class="scroller-wrap">
+                <button type="button" class="scroller-btn" data-scroller-prev aria-label="Scroll left">
+                    <i class="fa-solid fa-angle-left"></i>
+                </button>
+                <div class="favorites-row" data-scroller>
+                    {% for game in view.favorites %}{{ card(game, false) }}{% endfor %}
+                </div>
+                <button type="button" class="scroller-btn" data-scroller-next aria-label="Scroll right">
+                    <i class="fa-solid fa-angle-right"></i>
+                </button>
+            </div>
+        </section>
+        {% endif %}
+        {% if view.top.length %}
+        <section class="profile-section best">
+            <header>
+                <h3>Best of {{ view.year }}</h3>
+                <a class="view-all small" href="{{ gamesUrl }}?view=best">View all</a>
+            </header>
+            <div class="profile-grid">
+                {% for game in view.top %}{{ card(game, false, true) }}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        {% if view.recents.length %}
+        <section class="profile-section recents">
+            <header>
+                <h3>Recently Rated</h3>
+                <a class="view-all small" href="{{ gamesUrl }}?view=rated">View all</a>
+            </header>
+            <div class="profile-grid">
+                {% for game in view.recents %}{{ card(game, false, true) }}{% endfor %}
+            </div>
+        </section>
+        {% endif %}
+        <section class="profile-section reviews">
+            <header>
+                <h3>Recent Reviews</h3>
+            </header>
+            <div class="profile-reviews">
+                {% if view.reviews.length %}
+                {% for review in view.reviews %}
+                {% set hideAuthor = true %}
+                {% include "reviews/partials/review_item.njk" %}
+                {% endfor %}
+                {% else %}
+                <span>No recent reviews.</span>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+    <div class="right">
+        {% set community = view.community %}
+        {% set statusTitle = "Stats" %}
+        {% set distributionTitle = "Rating Distribution" %}
+        {% set distributionEmpty = "No ratings yet." %}
+        {% include "games/partials/status_breakdown.njk" %}
+        {% include "games/partials/rating_distribution.njk" %}
+    </div>
+</section>
+{% endblock %}

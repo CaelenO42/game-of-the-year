@@ -14,9 +14,16 @@ export type TwitchStream = {
     language: string,
     thumbnail_url: string,
     tags: string[]
+    started_at: string
 }
 
 export type TwitchData = {
-    streams: TwitchStream[] | null
+    streams: TwitchStreamView[] | null
     total_viewers: number
 }
+
+export type TwitchStreamView = TwitchStream & {
+    thumbnail: string;
+    channelUrl: string;
+    startedAt: Date;
+};

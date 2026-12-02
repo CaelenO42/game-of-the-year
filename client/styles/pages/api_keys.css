@@ -1,0 +1,150 @@
+.api_keys {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 60rem;
+
+    > header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .docs-link {
+        color: var(--color-brand);
+        font: var(--text-body-secondary);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        i {
+            margin-left: 0.25rem;
+            font-size: 0.8em;
+        }
+    }
+
+    #key-controls {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius);
+        background-color: var(--color-surface);
+
+        form {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        p {
+            color: var(--color-text-secondary);
+            font: var(--text-body-secondary);
+        }
+    }
+
+    input[type="text"],
+    input[readonly] {
+        flex: 1;
+        min-width: 0;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background-color: var(--color-surface-2);
+        color: var(--color-text);
+        font: inherit;
+        transition: border-color var(--duration-fast) var(--ease);
+
+        &:focus-visible {
+            outline: 2px solid var(--color-brand);
+            outline-offset: 1px;
+        }
+    }
+
+    #key-controls button[type="submit"],
+    #new-key button {
+        padding: 0.5rem 1.25rem;
+        border: none;
+        border-radius: var(--radius);
+        background-color: var(--color-brand);
+        color: var(--color-on-brand);
+        font: inherit;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+
+        &:hover {
+            background-color: var(--color-brand-hover);
+        }
+
+        &:active {
+            background-color: var(--color-brand-active);
+        }
+
+        &.copied {
+            background-color: var(--color-success);
+        }
+
+        &.secondary {
+            background-color: var(--color-surface-2);
+            color: var(--color-text);
+            font-weight: 400;
+
+            &:hover {
+                background-color: var(--color-border);
+            }
+        }
+    }
+
+
+    #no-keys {
+        padding: 2rem 1rem;
+        border: 1px dashed var(--color-border);
+        border-radius: var(--radius);
+        color: var(--color-text-secondary);
+        text-align: center;
+    }
+
+    &:has(#key-list tr) #no-keys {
+        display: none;
+    }
+
+    &:not(:has(#key-list tr)) table {
+        display: none;
+    }
+
+    #new-key dialog {
+        position: static;
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 0.75rem;
+        width: auto;
+        margin: 0;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius);
+        background-color: var(--color-surface);
+        color: var(--color-text);
+
+        p {
+            grid-column: 1 / -1;
+            font-weight: 600;
+        }
+
+        input {
+            font-family: "Chivo Mono", monospace;
+            font-size: 0.9rem;
+        }
+    }
+}
+
+@media (max-width: 40rem) {
+    .api_keys th:nth-child(3),
+    .api_keys td:nth-child(3) {
+        display: none;
+    }
+
+    .api_keys #new-key dialog {
+        grid-template-columns: 1fr;
+    }
+}

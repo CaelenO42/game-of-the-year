@@ -17,3 +17,34 @@ export function timeAgo(date: Date, now = new Date()): string {
     }
     return 'just now';
 }
+
+export function releaseLabel(
+    date: Date | null | undefined,
+    { utc = false, now = new Date() }: { utc?: boolean; now?: Date } = {},
+): string | null {
+    if (!date) return null;
+
+    const year = utc ? date.getUTCFullYear() : date.getFullYear();
+    const month = utc ? date.getUTCMonth() : date.getMonth();
+    const day = utc ? date.getUTCDate() : date.getDate();
+    const thisYear = utc ? now.getUTCFullYear() : now.getFullYear();
+
+    if (month === 11 && day === 31 && date > now) return String(year);
+
+    return new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: year === thisYear ? undefined : 'numeric',
+        timeZone: utc ? 'UTC' : undefined,
+    }).format(date);
+}
+
+const ORDINAL_RULES = new Intl.PluralRules('en-US', { type: 'ordinal' });
+const ORDINAL_SUFFIX: Record<string, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
+const DATE_PARTS = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+export function ordinalDate(date: Date): string {
+    const parts = Object.fromEntries(DATE_PARTS.formatToParts(date).map(p => [p.type, p.value]));
+    const day = Number(parts.day);
+    return `${parts.month} ${day}${ORDINAL_SUFFIX[ORDINAL_RULES.select(day)]}, ${parts.year}`;
+}

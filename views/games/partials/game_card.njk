@@ -1,0 +1,19 @@
+{% macro card(game, showDate=true, showRating=false) %}
+{% from "games/partials/rating_ring.njk" import ring %}
+<a class="game-card" href="/game/{{ game.id }}-{{ game.name | slugify }}">
+    <img src="https://images.igdb.com/igdb/image/upload/t_cover_big/{{ game.coverImageId }}.webp">
+    <div>
+        <h4>{{ game.name }}</h4>
+        <span class="byline small" title="{{ game.byline }}">
+            {% if game.developer %}<span class="dev">{{ game.developer }}</span>{% endif %}
+            {% if game.dateLabel and showDate %}<span class="date">{{ game.dateLabel }}</span>{% endif %}
+        </span>
+        {% if showRating and game.rating !== undefined and game.rating !== null %}
+        <div class="rating">
+            <strong class="score" style="color: var(--rating-{{ (game.rating // 10) * 10 }})">{{ game.rating }}</strong>
+            {% if game.ratedLabel %}<span class="small rated-on">{{ game.ratedLabel }}</span>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</a>
+{% endmacro %}
